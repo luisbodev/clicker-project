@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <title>Clicker</title>
+  <rect width="64" height="64" rx="15" fill="#12263A"/>
+  <path d="M43 20C40 16 36 14 31 14C21 14 14 22 14 32C14 42 21 50 31 50C36 50 40 48 43 44" stroke="#C6F36B" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="43" cy="20" r="4.5" fill="#F7F8F5" stroke="#12263A" stroke-width="1.5"/>
+  <circle cx="43" cy="44" r="4.5" fill="#C6F36B" stroke="#12263A" stroke-width="1.5"/>
+</svg>

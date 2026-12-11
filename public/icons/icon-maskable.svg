@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">Clicker</title>
+  <desc id="description">La ruta de Clicker dentro del área segura de un ícono adaptable.</desc>
+  <rect width="512" height="512" fill="#12263A"/>
+  <path d="M342 156C317 130 286 116 250 116C171 116 112 177 112 256C112 335 171 396 250 396C286 396 317 382 342 356" stroke="#C6F36B" stroke-width="54" stroke-linecap="round"/>
+  <circle cx="342" cy="156" r="31" fill="#F7F8F5" stroke="#12263A" stroke-width="12"/>
+  <circle cx="342" cy="356" r="31" fill="#C6F36B" stroke="#12263A" stroke-width="12"/>
+</svg>
