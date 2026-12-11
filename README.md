@@ -37,7 +37,7 @@ No se necesita crear otro proyecto ni compartir credenciales por chat.
 3. En **SQL Editor → New query**, pega y ejecuta **`supabase/migrations/202612100001_clicker_demo.sql`**. Esta migración se ejecuta **una sola vez**; crea tablas, restricciones, índices, triggers, permisos por columna y RLS.
 4. En otra consulta ejecuta **`supabase/seed.sql`**. Añade cuatro ejemplos ficticios para mañana/pasado mañana en `America/El_Salvador`.
 5. Busca la **Project URL** en **Project Settings → Data API** y una **Publishable key** en **Project Settings → API Keys**. Si tu proyecto utiliza claves heredadas, la alternativa es la clave pública `anon`.
-6. Crea o completa **`.env.local` tú mismo** con esos valores, usando `.env.example` como referencia:
+6. Completa **`.env.local`** con esos valores, usando `.env.example` como referencia:
 
    ```dotenv
    NEXT_PUBLIC_SUPABASE_URL=https://TU_PROYECTO.supabase.co
@@ -95,10 +95,19 @@ No llames a las operaciones de almacenamiento durante renderizado del servidor. 
 Las pruebas de datos usan el ejecutor incluido en Node y el TypeScript ya instalado; no requieren paquetes ni credenciales adicionales:
 
 ```bash
-node src/lib/run-tests.mjs
+npm run test:data
 ```
 
 Compilan la capa de datos en una carpeta temporal y la eliminan al terminar. Cubren validación, zona horaria, configuración/clave privilegiada, persistencia, duplicados, cancelación/reenvío, propiedad y almacenamiento corrupto/bloqueado.
+
+Las pruebas de navegador usan Playwright:
+
+```bash
+npx playwright install chromium
+npm test
+```
+
+Playwright inicia un servidor aislado en el puerto 3001 y compila en `.next-e2e`. Las pruebas locales no utilizan las credenciales de `.env.local`; conservan separado el servidor de desarrollo del puerto 3000. Los reportes y capturas se guardan en carpetas excluidas de Git.
 
 ### Prueba manual local
 
@@ -133,6 +142,8 @@ Para restablecer **solo esta demo local**, copia primero el contenido de ambas c
 2. Define la URL y la clave pública en **Vercel → Project Settings → Environment Variables** para los entornos que uses (Production/Preview/Development).
 3. Despliega o vuelve a desplegar después de modificar variables. Sin variables, ese despliegue funciona explícitamente en modo LOCAL.
 4. Comprueba la etiqueta del modo, las solicitudes y los errores en el despliegue. Los perfiles/dispositivos solo comparten publicaciones en modo Supabase.
+
+Vercel detecta Next.js automáticamente: usa `npm run build` y el directorio de salida predeterminado. La PWA requiere HTTPS, que Vercel proporciona. Para un dominio propio, puedes definir `NEXT_PUBLIC_SITE_URL` con su URL absoluta; de lo contrario, los metadatos usan la URL que Vercel proporciona al despliegue.
 
 No subas `.env.local`, claves privadas ni tokens de Supabase/GitHub/Vercel. `.gitignore` excluye los archivos `.env*` y conserva una excepción específica para **`.env.example`**, que solo contiene instrucciones y valores vacíos.
 

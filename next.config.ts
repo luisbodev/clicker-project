@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  distDir: process.env.CLICKER_E2E === "1" ? ".next-e2e" : ".next",
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

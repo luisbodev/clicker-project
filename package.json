@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "playwright test",
+    "test:data": "node src/lib/run-tests.mjs",
     "test:ui": "playwright test --ui",
     "typecheck": "tsc --noEmit"
   },
