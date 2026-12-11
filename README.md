@@ -52,7 +52,16 @@ No se necesita crear otro proyecto ni compartir credenciales por chat.
 
 ### Autenticación y privacidad
 
-El cliente se crea de forma diferida en el navegador. Recupera la sesión existente o llama una sola vez a `signInAnonymously()`, compartiendo esa promesa entre solicitudes concurrentes. El identificador permanece asociado a la sesión del navegador. Borrar sus datos puede hacer que pierdas acceso a tus publicaciones/solicitudes; no hay recuperación de cuenta ni identidad verificada.
+El cliente de Supabase Auth se crea de forma diferida en el navegador. Conserva la sesión de una cuenta o, al usar los viajes sin cuenta, inicia una sesión anónima. Las publicaciones y solicitudes de invitado pertenecen a esa sesión y no se transfieren al iniciar sesión con una cuenta. Una cuenta permite usar ambos roles, pero no verifica al conductor ni garantiza que un viaje sea real.
+
+En `/acceso` podés crear una cuenta o ingresar con correo y contraseña. El registro requiere confirmar el correo. Abrí el enlace en el mismo navegador y dispositivo donde te registraste, o iniciá sesión con tu contraseña una vez confirmado el correo. En modo local se puede probar como invitado.
+
+### Configurar acceso en producción
+
+- En **Supabase → Authentication → URL Configuration**, configurá la URL pública de Vercel como **Site URL** y agregá su ruta exacta `/auth/callback` a **Redirect URLs**. Para desarrollo con el mismo proyecto, agregá también el callback exacto de `localhost` o `127.0.0.1`.
+- En **Sign In / Providers**, mantené **Email**, **Confirm email** y **Anonymous Sign-Ins** habilitados. El envío predeterminado de Supabase se limita a miembros del equipo; para registrar usuarios externos, configurá un [servicio SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
+- Para activar **Continuar con Google**, creá un [cliente OAuth web](https://supabase.com/docs/guides/auth/social-login/auth-google) con origen igual a la URL pública de Clicker y URI autorizada `https://<project-ref>.supabase.co/auth/v1/callback`. Guardá el Client ID y Client Secret en **Supabase → Authentication → Providers → Google**. La opción se habilita en la app cuando Supabase confirma que el proveedor está activo. No agregues el secreto a Git, Vercel ni a variables `NEXT_PUBLIC_*`.
+- `supabase/config.jsonc` configura el entorno de desarrollo local, donde Mailpit recibe las confirmaciones. No empujes todo ese archivo a producción: cambiaría opciones remotas ajenas al acceso.
 
 Usa **alias**, no documentos de identidad, teléfonos, direcciones privadas ni otros datos personales en los campos públicos. Los ejemplos de sistema se pueden leer sin sesión; las sesiones autenticadas pueden leer las publicaciones demo. Las solicitudes solo son visibles para su pasajero y el conductor del viaje.
 
@@ -77,16 +86,18 @@ Los ejemplos locales se crean una sola vez. Los viajes pasados dejan de aparecer
 
 ```ts
 getTrips(): Promise<Trip[]>
-publishTrip(input: TripInput): Promise<Trip>
-requestSeat(tripId: string): Promise<RideRequest>
-getMyRequests(): Promise<RideRequest[]>
-getMyTrips(): Promise<Trip[]>
-cancelRequest(requestId: string): Promise<void>
+publishTrip(input: TripInput, expectedUserId?: string): Promise<Trip>
+requestSeat(tripId: string, expectedUserId?: string): Promise<RideRequest>
+getMyRequests(expectedUserId?: string): Promise<RideRequest[]>
+getMyTrips(expectedUserId?: string): Promise<Trip[]>
+cancelRequest(requestId: string, expectedUserId?: string): Promise<void>
 getConnectionMode(): ConnectionMode // "supabase" | "local"; seguro en SSR
 getCurrentSessionId(): Promise<string>
 ```
 
 `getMyRequests()` incluye el viaje relacionado en `request.trip`. `getTrips()` devuelve salidas futuras ordenadas por fecha/hora; ruta y horario se filtran en la interfaz. `DEMO_COMMISSION` se exporta desde `@/lib/rides` y `@/lib/constants`.
+
+En modo Supabase, la interfaz pasa el `expectedUserId` de la sesión activa para descartar acciones o consultas privadas iniciadas antes de un cambio de cuenta.
 
 No llames a las operaciones de almacenamiento durante renderizado del servidor. `getConnectionMode()` sí es seguro durante SSR y no crea clientes ni sesiones.
 
@@ -98,7 +109,7 @@ Las pruebas de datos usan el ejecutor incluido en Node y el TypeScript ya instal
 npm run test:data
 ```
 
-Compilan la capa de datos en una carpeta temporal y la eliminan al terminar. Cubren validación, zona horaria, configuración/clave privilegiada, persistencia, duplicados, cancelación/reenvío, propiedad y almacenamiento corrupto/bloqueado.
+Compilan la capa de datos y acceso en una carpeta temporal y la eliminan al terminar. Cubren validación, persistencia, propiedad, duplicados y los flujos de Supabase Auth con respuestas aisladas, incluidos el canje PKCE y los cambios de sesión.
 
 Las pruebas de navegador usan Playwright:
 
@@ -138,7 +149,7 @@ Para restablecer **solo esta demo local**, copia primero el contenido de ambas c
 
 ## Vercel y GitHub
 
-1. Sube el repositorio a tu GitHub e impórtalo en tu proyecto Vercel existente, framework **Next.js**.
+1. El repositorio de despliegue es [`luisbodev/clicker-project`](https://github.com/luisbodev/clicker-project), vinculado a Vercel con framework **Next.js** y rama de producción `main`.
 2. Define la URL y la clave pública en **Vercel → Project Settings → Environment Variables** para los entornos que uses (Production/Preview/Development).
 3. Despliega o vuelve a desplegar después de modificar variables. Sin variables, ese despliegue funciona explícitamente en modo LOCAL.
 4. Comprueba la etiqueta del modo, las solicitudes y los errores en el despliegue. Los perfiles/dispositivos solo comparten publicaciones en modo Supabase.
@@ -149,4 +160,4 @@ No subas `.env.local`, claves privadas ni tokens de Supabase/GitHub/Vercel. `.gi
 
 ## Límites de la demo
 
-No hay pagos, chat, seguimiento GPS, comprobación de licencia/vehículo/identidad, verificación de conductores, confirmación de asientos, notificaciones ni recuperación de cuentas. La persistencia local está pensada para una sesión de demostración; no implementa transacciones entre pestañas. No se debe usar para coordinar viajes reales sin desarrollar esos flujos y revisar operación, privacidad y seguridad.
+No hay pagos, chat, seguimiento GPS, comprobación de licencia/vehículo/identidad, confirmación de asientos, notificaciones ni recuperación de contraseña en la interfaz. La persistencia local está pensada para una sesión de demostración; no implementa transacciones entre pestañas.

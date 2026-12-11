@@ -49,10 +49,13 @@ No lee, modifica ni registra `.env.local`.
 
 ## Evidencia y alcance
 
-- 15 casos: CTA de ambos roles, búsqueda vacía y recuperación, publicación
+- Viajes y PWA: CTA de ambos roles, búsqueda vacía y recuperación, publicación
   persistente, solicitud propia rechazada, solicitud pendiente persistente,
   duplicados sin descuento de cupos, cancelación persistente, manifest/iconos,
   cuatro rutas a 375 px, teclado del diálogo y solicitud completa en móvil.
+- Acceso local: enlace de la cabecera y del menú móvil por teclado, aviso sobre
+  cuentas reales, entrada a la demo como invitado conservando su actividad y
+  recuperación manual de un callback sin código.
 - Capturas completas de escritorio y móvil: `test-results/`.
 - Trazas y capturas de fallos: `test-results/`.
 - Informe JSON: `test-results/results.json`.
@@ -67,8 +70,8 @@ No se comprueban clases CSS, claves privadas del almacén ni detalles internos
 de React. Las pruebas deben ejecutarse cuando las rutas y la UI estén listas;
 una UI ausente no se registra como una prueba aprobada.
 
-La landing actual está en `/`; los flujos están en `/viajes`, `/publicar` y
-`/solicitudes`. La compilación de despliegue (`npm run build`) debe ejecutarse
+La landing está en `/`; los flujos están en `/viajes`, `/publicar`, `/solicitudes`,
+`/acceso` y `/auth/callback`. La compilación de despliegue (`npm run build`) debe ejecutarse
 tras la integración de la UI y sin otro proceso de Next utilizando `.next`.
 
 El service worker se bloquea para aislar las solicitudes observadas: la

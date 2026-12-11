@@ -59,9 +59,11 @@ function validate(values: TripInput): FormErrors {
 }
 
 export default function PublishForm({
+  userId,
   onPublished,
   onSelectTrip,
 }: {
+  userId?: string;
   onPublished: (trip: Trip) => void;
   onSelectTrip: (trip: Trip) => void;
 }) {
@@ -101,7 +103,7 @@ export default function PublishForm({
         vehicle: values.vehicle.trim(),
         meetingPoint: values.meetingPoint.trim(),
         description: values.description.trim(),
-      });
+      }, userId);
       setPublished(trip);
       onPublished(trip);
     } catch (cause) {
