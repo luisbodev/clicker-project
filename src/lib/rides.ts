@@ -80,11 +80,11 @@ export async function getTrips(): Promise<Trip[]> {
   return data.map(mapTrip).filter((trip) => isUpcomingTrip(trip, now));
 }
 
-export async function publishTrip(input: TripInput): Promise<Trip> {
+export async function publishTrip(input: TripInput, expectedUserId?: string): Promise<Trip> {
   const validated = validateTripInput(input);
   if (getConnectionMode() === "local") return publishLocalTrip(validated);
   const client = getSupabaseClient();
-  const driverId = await getSupabaseSessionId();
+  const driverId = await getSupabaseSessionId(expectedUserId);
   const { data, error } = await client
     .from("trips")
     .insert({
@@ -107,11 +107,11 @@ export async function publishTrip(input: TripInput): Promise<Trip> {
   return mapTrip(data);
 }
 
-export async function requestSeat(tripId: string): Promise<RideRequest> {
+export async function requestSeat(tripId: string, expectedUserId?: string): Promise<RideRequest> {
   assertUuid(tripId, "El identificador del viaje");
   if (getConnectionMode() === "local") return requestLocalSeat(tripId);
   const client = getSupabaseClient();
-  const passengerId = await getSupabaseSessionId();
+  const passengerId = await getSupabaseSessionId(expectedUserId);
   const { data: row, error: tripError } = await client
     .from("trips")
     .select("*")
@@ -160,10 +160,10 @@ export async function requestSeat(tripId: string): Promise<RideRequest> {
   return mapRequest(data, trip);
 }
 
-export async function getMyRequests(): Promise<RideRequest[]> {
+export async function getMyRequests(expectedUserId?: string): Promise<RideRequest[]> {
   if (getConnectionMode() === "local") return getLocalRequests();
   const client = getSupabaseClient();
-  const passengerId = await getSupabaseSessionId();
+  const passengerId = await getSupabaseSessionId(expectedUserId);
   const { data, error } = await client
     .from("ride_requests")
     .select("*, trip:trips(*)")
@@ -173,10 +173,10 @@ export async function getMyRequests(): Promise<RideRequest[]> {
   return data.map((row) => mapRequest(row, row.trip ? mapTrip(row.trip) : undefined));
 }
 
-export async function getMyTrips(): Promise<Trip[]> {
+export async function getMyTrips(expectedUserId?: string): Promise<Trip[]> {
   if (getConnectionMode() === "local") return getLocalMyTrips();
   const client = getSupabaseClient();
-  const driverId = await getSupabaseSessionId();
+  const driverId = await getSupabaseSessionId(expectedUserId);
   const { data, error } = await client
     .from("trips")
     .select("*")
@@ -187,14 +187,14 @@ export async function getMyTrips(): Promise<Trip[]> {
   return data.map(mapTrip);
 }
 
-export async function cancelRequest(requestId: string): Promise<void> {
+export async function cancelRequest(requestId: string, expectedUserId?: string): Promise<void> {
   assertUuid(requestId, "El identificador de la solicitud");
   if (getConnectionMode() === "local") {
     cancelLocalRequest(requestId);
     return;
   }
   const client = getSupabaseClient();
-  const passengerId = await getSupabaseSessionId();
+  const passengerId = await getSupabaseSessionId(expectedUserId);
   const { data, error } = await client
     .from("ride_requests")
     .update({ status: "cancelled" })

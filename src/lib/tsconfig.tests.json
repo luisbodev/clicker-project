@@ -9,6 +9,6 @@
     "allowJs": false,
     "rootDir": "."
   },
-  "include": ["data.test.ts", "rides.ts"],
+  "include": ["*.test.ts", "rides.ts"],
   "exclude": []
 }
